@@ -39,7 +39,7 @@ jobs:
 
       # 5. Analyser le projet avec SonarQube
       - name: Analyse SonarQube
-        shell: pwsh
+        shell: powershell
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
