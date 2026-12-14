@@ -1,0 +1,54 @@
+name: Analyse SonarQube
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-analyze:
+    runs-on: self-hosted
+
+    steps:
+      # 1. Recuperer le code
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # 2. Installer Java 23
+      - name: Installer Java 23
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '23'
+          cache: maven
+
+      # 3. Verifier Java et Maven
+      - name: Verifier Java et Maven
+        run: |
+          java -version
+          mvn -version
+
+      # 4. Compiler et executer les tests
+      - name: Compiler et tester le backend
+        run: mvn -B clean verify
+
+      # 5. Analyser le projet avec SonarQube
+      - name: Analyse SonarQube
+        shell: pwsh
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        run: |
+          mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar `
+            "-Dsonar.token=$env:SONAR_TOKEN" `
+            "-Dsonar.host.url=$env:SONAR_HOST_URL" `
+            "-Dsonar.projectKey=smartcampus-tp" `
+            "-Dsonar.projectName=SmartCampus-TP" `
+            "-Dsonar.sources=src/main/java,frontend/src" `
+            "-Dsonar.tests=src/test/java" `
+            "-Dsonar.exclusions=frontend/node_modules/**,frontend/dist/**,target/**"
